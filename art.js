@@ -76,34 +76,63 @@ const M={
  fist:(p,r,u)=>glow(u+'a',100,120,100,'#ffd36a',.7)+glow(u+'b',100,120,40,'#fff',.9)+Array.from({length:14},(_,k)=>{const a=k*Math.PI/7;return `<path d="M${(100+Math.cos(a)*40).toFixed(0)} ${(120+Math.sin(a)*40).toFixed(0)} L${(100+Math.cos(a)*(70+r()*20)).toFixed(0)} ${(120+Math.sin(a)*(70+r()*20)).toFixed(0)}" stroke="#ffd36a" stroke-width="2" opacity=".7"/>`}).join(''),
  tree2:(p,r,u)=>M.tree(p,r,u),
  skull:(p,r,u)=>M.zombie(p,r,u),
+ eclipse:(p,r,u)=>stars(r,p,30,300)+glow(u+'a',100,115,105,'#ffd36a',.7)+`<circle cx="100" cy="115" r="50" fill="${p[3]}"/><circle cx="100" cy="115" r="52" fill="none" stroke="#ffe7a3" stroke-width="2.5"/>`+`<path d="M0 250 Q100 225 200 250 V300 H0Z" fill="${p[3]}"/>`,
+ branches:(p,r,u)=>{let s=glow(u+'a',100,140,110,p[2],.35)+`<path d="M100 300 V20" ${LINE(p,4)}/>`;for(let k=0;k<9;k++){const y=250-k*24,d=k%2?1:-1,l=30+r()*55;s+=`<path d="M100 ${y} q${d*l*.4} -12 ${d*l} -${20+r()*30}" ${LINE(p,2)} opacity="${(.5+r()*.5).toFixed(2)}"/>`}return s+`<circle cx="100" cy="20" r="5" fill="${p[2]}"/>`},
+ redglass:(p,r,u)=>glow(u+'a',100,120,95,'#ff2a2a',.35)+`<path d="M70 60 H130 L100 118 Z M70 180 H130 L100 122 Z" fill="#e0141c"/>`+skyline(r,p,265,50),
+ eyes:(p,r,u)=>`<rect width="200" height="300" fill="#000" opacity=".35"/>`+glow(u+'a',72,118,40,'#c48cff',.8)+glow(u+'b',128,118,40,'#c48cff',.8)+`<path d="M52 118 Q72 102 92 118 Q72 128 52 118Z M108 118 Q128 102 148 118 Q128 128 108 118Z" fill="#e6ccff"/>`+[0,1,2].map(k=>`<path d="M${70+k*22} 170 l14 40" stroke="#c48cff" stroke-width="3" stroke-linecap="round" opacity=".7"/>`).join(''),
+ radar:(p,r,u)=>[1,2,3,4,5,6].map(k=>`<circle cx="100" cy="150" r="${k*22}" fill="none" stroke="${p[2]}" stroke-width="${2.6-k*.3}" opacity="${1-k*.14}"/>`).join('')+fig(100,190,.95,p[3])+skyline(r,p,300,60,.8),
+ portalsky:(p,r,u)=>glow(u+'a',100,70,80,'#9ad8ff',.8)+`<circle cx="100" cy="70" r="24" fill="#0a0f2a"/><circle cx="100" cy="70" r="26" fill="none" stroke="#cfeeff" stroke-width="2"/>`+[[-1,30],[1,40],[0,60]].map(([d,l])=>`<path d="M100 96 L${100+d*l} 190" stroke="#cfeeff" stroke-width="1.2" opacity=".5"/>`).join('')+skyline(r,p,235,140)+`<rect x="88" y="90" width="24" height="150" fill="${p[3]}"/>`,
+ tendrils:(p,r,u)=>glow(u+'a',100,120,100,'#ffffff',.25)+`<path d="M100 40 C140 40 160 80 150 120 C170 140 160 170 140 170 C150 200 120 215 100 200 C80 215 50 200 60 170 C40 170 30 140 50 120 C40 80 60 40 100 40Z" fill="#050505"/>`+Array.from({length:7},(_,k)=>{const x=55+k*15;return `<path d="M${x} 190 q${(r()-.5)*20} ${30+r()*40} ${(r()-.5)*10} ${60+r()*40}" stroke="#050505" stroke-width="${3+r()*4}" stroke-linecap="round" fill="none"/>`}).join('')+`<path d="M78 110 Q90 96 98 112 Q88 118 78 110Z M122 110 Q110 96 102 112 Q112 118 122 110Z" fill="#fff"/>`,
+ glitchweb:(p,r,u)=>{const w=(dx,c,o)=>{let s='';for(let k=0;k<9;k++){const a=Math.PI*(.05+k*.11);s+=`<path d="M${100+dx} -10L${(100+dx+Math.cos(a)*260).toFixed(0)} ${(-10+Math.sin(a)*260).toFixed(0)}" stroke="${c}" stroke-width="1.2" opacity="${o}"/>`}for(let q=1;q<6;q++){let d='';for(let k=0;k<9;k++){const a=Math.PI*(.05+k*.11),rr=q*34;d+=(k?'L':'M')+(100+dx+Math.cos(a)*rr).toFixed(0)+' '+(-10+Math.sin(a)*rr).toFixed(0)}s+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="1.2" opacity="${o}"/>`}return s};
+  let dots='';for(let y=10;y<300;y+=9)for(let x=(y/9%2)*4;x<200;x+=9)dots+=`<circle cx="${x}" cy="${y}" r="${(1.6*(1-y/300)).toFixed(1)}" fill="#fff" opacity=".12"/>`;
+  return dots+w(-3,'#00e5ff',.7)+w(3,'#ff2bd6',.7)+w(0,'#fff',.8)+skyline(r,p,240,110)+fig(100,196,.6,p[3])},
+ storm:(p,r,u)=>glow(u+'a',100,70,100,'#4dff88',.35)+bolt(70,10,1.2,'#7dffa8',.8)+bolt(150,30,.9,'#7dffa8',.6)+`<path d="M30 300 V170 H44 V150 H56 V170 H70 V130 H84 V110 H96 V90 H104 V110 H116 V130 H130 V170 H144 V150 H156 V170 H170 V300Z" fill="${p[3]}"/><rect x="96" y="200" width="8" height="14" fill="#7dffa8" opacity=".8"/>`,
+ bridge:(p,r,u)=>`<circle cx="100" cy="150" r="70" fill="${p[2]}" opacity=".55"/><path d="M0 200 H200" stroke="${p[3]}" stroke-width="8"/>`+[60,140].map(x=>`<rect x="${x-5}" y="70" width="10" height="160" fill="${p[3]}"/>`).join('')+`<path d="M-20 200 Q60 120 60 75 M60 75 Q100 190 140 75 M140 75 Q140 120 220 200" fill="none" stroke="${p[3]}" stroke-width="3"/>`+Array.from({length:18},(_,k)=>{const x=5+k*11;return `<path d="M${x} 200 V${(200-Math.max(0,60-Math.abs(x-100)*.9)).toFixed(0)}" stroke="${p[3]}" stroke-width="1"/>`}).join('')+`<path d="M0 230 H200 V300 H0Z" fill="${p[3]}"/>`,
+ hand:(p,r,u)=>glow(u+'a',100,120,90,p[2],.3)+`<g fill="#d0141c" transform="translate(100 130) rotate(-8)"><ellipse cx="0" cy="18" rx="30" ry="34"/>`+[[-26,-22,-28],[-10,-38,-24],[8,-40,-22],[24,-30,-18]].map(([x,y,a])=>`<rect x="${x-6}" y="${y-26}" width="12" height="44" rx="6"/>`).join('')+`<rect x="22" y="12" width="12" height="36" rx="6" transform="rotate(-50 28 30)"/></g>`+skyline(r,p,265,40),
+ witch:(p,r,u)=>stars(r,p,24,180)+`<path d="M100 300 C40 260 160 230 100 200 C60 182 130 165 100 150" fill="none" stroke="#ffd36a" stroke-width="10" opacity=".55" stroke-linecap="round"/><path d="M58 128 Q100 120 142 128 Q100 138 58 128Z M76 126 L104 40 Q110 70 124 126Z" fill="${p[3]}"/><path d="M104 40 Q120 46 126 62" fill="none" stroke="${p[3]}" stroke-width="5" stroke-linecap="round"/>`,
+ bigfist:(p,r,u)=>glow(u+'a',100,200,120,p[2],.5)+Array.from({length:10},(_,k)=>{const a=-Math.PI*(.05+k*.1);return `<path d="M100 225 L${(100+Math.cos(a)*(90+r()*30)).toFixed(0)} ${(225+Math.sin(a)*(90+r()*30)).toFixed(0)}" ${LINE(p,2)} opacity=".6"/>`}).join('')+`<g fill="#3f9e4f" stroke="#0d2a12" stroke-width="2.5"><rect x="66" y="50" width="68" height="84" rx="10"/><rect x="58" y="122" width="84" height="64" rx="16"/>`+[0,1,2,3].map(k=>`<rect x="${60+k*20}" y="170" width="20" height="40" rx="9"/>`).join('')+`<rect x="40" y="132" width="26" height="40" rx="10" transform="rotate(-20 53 152)"/></g><path d="M0 226 L70 222 L100 232 L130 220 L200 228 V300 H0Z" fill="${p[3]}"/>`,
+ sai:(p,r,u)=>glow(u+'a',100,120,95,p[2],.4)+[-1,1].map(d=>`<g transform="rotate(${d*28} 100 140)"><rect x="98" y="40" width="4" height="120" fill="${p[2]}"/><path d="M100 150 L84 128 M100 150 L116 128" stroke="${p[2]}" stroke-width="4" stroke-linecap="round"/><rect x="96" y="150" width="8" height="34" rx="3" fill="${p[3]}"/></g>`).join(''),
+ duck:(p,r,u)=>glow(u+'a',100,120,95,p[2],.4)+`<g fill="${p[3]}"><ellipse cx="104" cy="160" rx="46" ry="34"/><circle cx="84" cy="104" r="26"/><path d="M58 102 L30 110 L58 116Z" fill="#ffb02e"/><path d="M140 150 L168 136 L150 166Z"/></g><circle cx="78" cy="98" r="4" fill="${p[2]}"/>`+skyline(r,p,280,30),
+ bighead:(p,r,u)=>glow(u+'a',100,105,100,p[2],.45)+`<ellipse cx="100" cy="100" rx="58" ry="64" fill="${p[3]}"/><rect x="72" y="92" width="56" height="16" rx="6" fill="${p[2]}" opacity=".8"/><path d="M70 160 H130 L120 196 H80Z" fill="${p[3]}"/><path d="M60 200 Q100 186 140 200" stroke="${p[2]}" stroke-width="3" fill="none"/>`+skyline(r,p,270,40),
+ monkey:(p,r,u)=>skyline(r,p,250,110)+`<rect x="40" y="120" width="30" height="12" fill="#ff5ad1" opacity=".8"/><rect x="140" y="140" width="24" height="10" fill="#00e5ff" opacity=".8"/><g fill="${p[3]}"><circle cx="100" cy="112" r="20"/><circle cx="80" cy="108" r="8"/><circle cx="120" cy="108" r="8"/><path d="M84 130 H116 L124 200 H76Z"/><path d="M124 190 q30 10 20 -30" fill="none" stroke="${p[3]}" stroke-width="5"/></g><circle cx="100" cy="116" r="11" fill="${p[2]}" opacity=".5"/>`,
+ palms:(p,r,u)=>`<circle cx="100" cy="150" r="60" fill="#ffb02e" opacity=".85"/>`+Array.from({length:6},(_,k)=>`<rect x="0" y="${150+k*9}" width="200" height="3" fill="${p[1]}" opacity=".6"/>`).join('')+[[45,1],[155,-1]].map(([x,d])=>`<path d="M${x} 300 Q${x+d*6} 200 ${x+d*14} 120" stroke="${p[3]}" stroke-width="6" fill="none"/>`+[-60,-20,20,60,100].map(a=>`<path d="M${x+d*14} 120 q${Math.cos(a*Math.PI/180)*30} ${-10+Math.sin(a*Math.PI/180)*10} ${Math.cos(a*Math.PI/180)*44} ${Math.sin(a*Math.PI/180)*30}" stroke="${p[3]}" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')).join('')+`<path d="M0 255 H200 V300 H0Z" fill="${p[3]}"/>`,
+ xmas:(p,r,u)=>stars(r,p,40,300)+glow(u+'a',100,140,100,'#ffd36a',.4)+`<path d="M100 50 L150 140 H125 L160 200 H40 L75 140 H50Z" fill="${p[2]}" opacity=".9"/><rect x="92" y="200" width="16" height="24" fill="#6b3a1a"/><path d="M100 36 L104 46 L115 46 L106 52 L110 62 L100 56 L90 62 L94 52 L85 46 L96 46Z" fill="#ffd36a"/>`+[[80,120,'#ff4040'],[115,150,'#ffd36a'],[90,175,'#4dc3ff'],[130,180,'#ff4040'],[70,185,'#ffd36a']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}"/>`).join(''),
+ surf:(p,r,u)=>stars(r,p,40,300)+glow(u+'a',120,110,90,p[2],.5)+`<path d="M-10 250 Q80 180 200 90" stroke="${p[2]}" stroke-width="10" opacity=".25" fill="none"/><path d="M60 170 Q120 120 170 100 Q130 140 70 178Z" fill="${p[2]}"/>`+fig(118,128,.7,p[2]),
+ atom:(p,r,u)=>stars(r,p,30,300)+glow(u+'a',100,120,95,p[2],.5)+[0,60,120].map(a=>`<ellipse cx="100" cy="120" rx="70" ry="22" fill="none" stroke="${p[2]}" stroke-width="2.5" transform="rotate(${a} 100 120)"/>`).join('')+`<circle cx="100" cy="120" r="12" fill="#fff"/>`,
+ bangle:(p,r,u)=>stars(r,p,30,300)+glow(u+'a',100,125,100,'#ffd36a',.55)+`<ellipse cx="100" cy="125" rx="46" ry="20" fill="none" stroke="#ffd36a" stroke-width="10"/><ellipse cx="100" cy="125" rx="46" ry="20" fill="none" stroke="#fff6d6" stroke-width="2"/>`+Array.from({length:10},()=>`<path d="M${(30+r()*140).toFixed(0)} ${(40+r()*80).toFixed(0)} l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3z" fill="#fff" opacity="${(.4+r()*.5).toFixed(2)}"/>`).join(''),
+ gears:(p,r,u)=>glow(u+'a',100,120,100,p[2],.35)+[[84,108,40,12],[138,152,26,9]].map(([x,y,rr,n])=>`<g transform="translate(${x} ${y})">`+Array.from({length:n},(_,k)=>`<rect x="-5" y="${-rr-8}" width="10" height="12" fill="${p[2]}" transform="rotate(${k*360/n})"/>`).join('')+`<circle r="${rr}" fill="none" stroke="${p[2]}" stroke-width="6"/><circle r="${rr*.3}" fill="${p[2]}"/></g>`).join('')+`<path d="M84 108 V80 M84 108 L104 116" stroke="${p[2]}" stroke-width="3" stroke-linecap="round"/>`,
+ jet:(p,r,u)=>`<rect y="190" width="200" height="110" fill="#fff" opacity=".06"/>`+Array.from({length:6},(_,k)=>`<ellipse cx="${(r()*200).toFixed(0)}" cy="${(190+r()*90).toFixed(0)}" rx="${(30+r()*40).toFixed(0)}" ry="10" fill="#fff" opacity=".1"/>`).join('')+glow(u+'a',100,100,90,p[2],.35)+`<path d="M30 110 L170 100 L180 106 L170 112 L30 118 Z M100 104 L70 70 H86 L126 103Z M100 114 L70 150 H86 L126 115Z M38 110 L28 90 H38 L52 110Z" fill="${p[3]}"/>`,
+ missiles:(p,r,u)=>`<circle cx="100" cy="330" r="150" fill="${p[2]}" opacity=".35"/>`+[60,100,140].map((x,k)=>`<g transform="translate(${x} ${120+k%2*20})"><path d="M-7 60 V-30 Q0 -50 7 -30 V60Z" fill="${p[3]}"/><path d="M-7 40 L-16 64 H-7Z M7 40 L16 64 H7Z" fill="${p[3]}"/></g>`).join('')+`<path d="M0 240 H200 V300 H0Z" fill="${p[3]}"/>`,
+ moonland:(p,r,u)=>stars(r,p,40,300)+`<circle cx="100" cy="330" r="160" fill="#c9c9d6" opacity=".35"/><path d="M60 190 L80 120 L100 190Z M90 190 L110 90 L130 190Z M120 190 L140 140 L160 190Z" fill="${p[2]}" opacity=".85"/><circle cx="150" cy="60" r="18" fill="#6aa8ff" opacity=".8"/>`,
+ claws2:(p,r,u)=>glow(u+'a',100,120,100,p[2],.4)+[0,1,2].map(k=>`<path d="M${40+k*16} 60 Q${60+k*16} 120 ${54+k*16} 200" fill="none" stroke="#e8e8f0" stroke-width="5" stroke-linecap="round"/>`).join('')+[-1,1].map(d=>`<g transform="rotate(${d*30+20} 140 140)"><rect x="138" y="50" width="5" height="120" fill="${p[2]}"/><rect x="130" y="166" width="21" height="5" fill="${p[3]}"/></g>`).join(''),
  street:(p,r,u)=>glow(u+'a',100,60,100,p[2],.35)+skyline(r,p,240,130)+fig(100,214,.8,p[3])
 };
 /* which artwork and colours each title gets: [regex on id, motif, palette] */
 const MAP=[
  [/^thor-love/,'thunder','violet'],[/^thor/,'hammer','steel'],
- [/^(spider-man-into|spider-man-across)/,'web','magenta'],[/spider-noir/,'web','noir'],[/^venom/,'web','noir'],[/madame-web/,'web','crimson'],
+ [/^(spider-man-into|spider-man-across)/,'glitchweb','night'],[/spider-noir/,'web','noir'],[/^venom/,'tendrils','noir'],[/madame-web/,'eye','crimson'],
  [/^(spider|the-amazing-spider|the-spectacular|your-friendly)/,'web','red'],
- [/x-men-origins|^the-wolverine/,'sun','red'],[/^logan/,'claws','sand'],
- [/deadpool/,'swords','red'],[/^blade/,'blade','noir'],[/elektra/,'swords','crimson'],
+ [/deadpool-wolverine/,'claws2','red'],[/x-men-origins|^the-wolverine/,'sun','red'],[/^logan/,'claws','sand'],
+ [/deadpool/,'swords','red'],[/^blade/,'blade','noir'],[/elektra/,'sai','crimson'],
  [/iron-man|ironheart/,'core','gold'],
- [/brave-new-world|falcon/,'wings','steel'],[/captain-america/,'shield','steel'],
- [/guardians-of-the-galaxy-holiday/,'planets','emerald'],[/guardians/,'cassette','violet'],
- [/captain-marvel|the-marvels/,'star','night'],[/eternals/,'sun','gold'],[/quantumania|^ant-man/,'ant','crimson'],
- [/doctor-strange/,'portal','violet'],[/agatha|wandavision/,'tv','magenta'],[/^loki/,'hourglass','emerald'],
- [/werewolf/,'moon','noir'],[/moon-knight/,'crescent','ice'],[/wakanda-forever/,'waves','ocean'],[/eyes-of-wakanda/,'spear','gold'],[/black-panther/,'crystal','violet'],
- [/hulk/,'smash','emerald'],[/ghost-rider/,'flames','orange'],[/punisher|hit-monkey/,'crosshair','noir'],
- [/she-hulk/,'scales','emerald'],[/daredevil/,'scales','crimson'],[/hawkeye/,'arrow','violet'],
- [/dark-phoenix/,'phoenix','orange'],[/apocalypse/,'pyramid','sand'],[/x-men|x2-|mutants|gifted|days-of-future/,'dna','gold'],
- [/shang-chi/,'rings','crimson'],[/black-widow/,'crosshair','crimson'],
- [/infinity-war/,'gems','violet'],[/endgame/,'timeline','night'],[/age-of-ultron/,'robot','steel'],[/civil-war/,'split','noir'],
- [/fantastic-four/,'rocket','ocean'],[/thunderbolts/,'thunder','noir'],[/doomsday/,'team','emerald'],
+ [/brave-new-world|falcon/,'wings','steel'],[/winter-soldier/,'shield','ice'],[/captain-america/,'shield','steel'],
+ [/guardians-of-the-galaxy-holiday/,'xmas','emerald'],[/guardians/,'cassette','violet'],
+ [/captain-marvel|the-marvels/,'star','night'],[/eternals/,'eclipse','gold'],[/quantumania/,'atom','crimson'],[/^ant-man/,'ant','crimson'],
+ [/doctor-strange/,'portal','violet'],[/agatha/,'witch','violet'],[/wandavision/,'tv','magenta'],[/^loki/,'branches','emerald'],
+ [/werewolf/,'moon','noir'],[/moon-knight/,'crescent','ice'],[/wakanda-forever/,'waves','ocean'],[/eyes-of-wakanda/,'spear','gold'],[/black-panther/,'eyes','violet'],
+ [/she-hulk/,'scales','emerald'],[/hulk/,'bigfist','emerald'],[/ghost-rider/,'flames','orange'],[/hit-monkey/,'monkey','crimson'],[/punisher/,'crosshair','noir'],
+ [/daredevil/,'radar','crimson'],[/hawkeye/,'arrow','violet'],[/ms-marvel/,'bangle','magenta'],
+ [/dark-phoenix/,'phoenix','orange'],[/apocalypse/,'pyramid','sand'],[/days-of-future/,'gears','night'],[/first-class/,'missiles','sand'],[/the-last-stand/,'bridge','ocean'],
+ [/x-men|x2-|mutants|gifted/,'dna','gold'],
+ [/shang-chi/,'rings','crimson'],[/black-widow/,'redglass','noir'],
+ [/infinity-war/,'gems','violet'],[/endgame/,'timeline','night'],[/age-of-ultron/,'robot','steel'],[/civil-war/,'split','noir'],[/the-avengers-2012/,'portalsky','night'],
+ [/rise-of-the-silver-surfer/,'surf','ocean'],[/fantastic-four/,'rocket','ocean'],[/thunderbolts/,'thunder','noir'],[/doomsday/,'storm','emerald'],
  [/avengers|defenders/,'team','red'],[/morbius/,'bat','crimson'],[/kraven/,'spear','sand'],
  [/i-am-groot/,'tree','emerald'],[/what-if/,'eye','violet'],[/secret-invasion/,'eye','emerald'],[/zombies/,'zombie','toxic'],
- [/wonder-man/,'spotlight','gold'],[/visionquest/,'crystal','sand'],[/inhumans/,'crystal','ocean'],[/legion/,'maze','magenta'],
- [/helstrom/,'flames','crimson'],[/man-thing/,'swamp','toxic'],[/howard/,'feather','orange'],[/agents-of-s-h/,'globe','steel'],
+ [/wonder-man/,'spotlight','gold'],[/visionquest/,'crystal','sand'],[/inhumans/,'moonland','ocean'],[/legion/,'maze','magenta'],
+ [/helstrom/,'flames','crimson'],[/man-thing/,'swamp','toxic'],[/howard/,'duck','orange'],[/agents-of-s-h/,'jet','steel'],
  [/agent-carter/,'searchlight','crimson'],[/jessica-jones/,'rain','violet'],[/luke-cage/,'chain','gold'],[/iron-fist/,'fist','emerald'],
- [/echo/,'street','crimson'],[/cloak/,'split','night'],[/runaways/,'planets','magenta'],[/m-o-d-o-k/,'robot','gold'],[/big-hero/,'street','orange'],
- [/first-class/,'globe','sand'],[/the-last-stand/,'dna','ocean'],[/echo/,'street','teal']
+ [/echo/,'hand','noir'],[/cloak/,'split','night'],[/runaways/,'palms','magenta'],[/m-o-d-o-k/,'bighead','gold'],[/hit-monkey/,'monkey','crimson'],[/big-hero/,'bridge','orange']
 ];
 const FALL=['team','street','planets','thunder','eye'],PK=Object.keys(P);
 function lines(s,max){const w=s.split(/\s+/),out=[];let l='';for(const x of w){if((l+' '+x).trim().length>max&&l){out.push(l);l=x}else l=(l+' '+x).trim()}if(l)out.push(l);return out}
@@ -112,7 +141,7 @@ window.ART=function(i,G){
   const motif=m?m[1]:FALL[h%FALL.length],p=P[m?m[2]:PK[h%PK.length]],u='a'+h.toString(36);
   const gc=(G&&G[i.g]&&G[i.g].c)||'#888',gn=(G&&G[i.g]&&G[i.g].n)||'';
   let[main,sub]=i.t.split(/:\s*/);if(!sub&&/\s(Vol\.\s\d|\d)$/.test(main)&&main.length>12){}main=main.replace(/^The\s+/i,'').toUpperCase();
-  const L=lines(main,11).slice(0,3),len=Math.max(...L.map(x=>x.length));
+  const L=lines(main,main.length>26?13:11).slice(0,4),len=Math.max(...L.map(x=>x.length));
   const fs=Math.min(42,Math.floor(176/(len*.56+.6)));
   const bottom=sub?270:284,y0=bottom-(L.length-1)*fs*.92;
   let grain='';for(let k=0;k<60;k++)grain+=`<circle cx="${(r()*200).toFixed(0)}" cy="${(r()*300).toFixed(0)}" r=".6" fill="#fff" opacity=".12"/>`;

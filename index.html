@@ -81,6 +81,7 @@ h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:600;letter-spacing:.2p
   <div class="chips" id="gChips"></div>
   <div class="chips" id="sChips"></div>
   <div id="cont"></div>
+  <div class="seg" id="ordSeg" style="margin-top:18px"><button data-ord="rel" class="on">Release order</button><button data-ord="tl">Timeline order</button></div>
   <div class="sec"><span id="gridTitle">All titles</span><small id="gridCount"></small></div>
   <div class="grid" id="grid"></div>
 </main>
@@ -160,6 +161,7 @@ h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:600;letter-spacing:.2p
 <input type="file" id="restoreFile" accept="application/json,.json,.txt" hidden>
 
 <script src="art.js"></script>
+<script src="order.js"></script>
 <script>
 {
 /* ================= CATALOG ================= */
@@ -247,6 +249,8 @@ const tot=i=>i.s?i.s.reduce((a,b)=>a+b,0):1;
 function cnt(i){const p=S.p[i.id];if(!p)return 0;if(!i.s)return p.w?1:0;let c=0;
   for(const k in p.e||{}){const[s,e]=k.split('.').map(Number);if(s>=1&&s<=i.s.length&&e>=1&&e<=i.s[s-1])c++}return c}
 const isDone=i=>cnt(i)===tot(i);
+function tlKey(i){const O=window.MT_ORDER||[];for(let k=0;k<O.length;k++){const x=O[k].indexOf(i.id);if(x>=0)return k*1e7+x}
+  const sec={sony:3,other:4,anim:5,classic:6,custom:7}[i.g]||2;return sec*1e7+Number(i.d.replace('-',''))}
 function nextEp(i){const e=(S.p[i.id]||{}).e||{};for(let s=1;s<=i.s.length;s++)for(let n=1;n<=i.s[s-1];n++)if(!e[s+'.'+n])return[s,n];return null}
 function lastAct(i){const p=S.p[i.id];if(!p)return 0;return Math.max(p.w||0,0,...Object.values(p.e||{}))}
 const fullRw=i=>S.logs.filter(l=>l.id===i.id&&l.sc==='all').length;
@@ -332,7 +336,9 @@ function render(){
   if(st==='todo')r=r.filter(i=>!cnt(i));if(st==='prog')r=r.filter(i=>cnt(i)&&!isDone(i));if(st==='done')r=r.filter(isDone);
   if(st==='rw')r=r.filter(i=>S.logs.some(l=>l.id===i.id));if(st==='movies')r=r.filter(i=>!i.s);if(st==='series')r=r.filter(i=>i.s);
   const q=norm(UI.q);if(q)r=r.filter(i=>norm(i.t).includes(q)||i.d.startsWith(q));
-  $('#gridTitle').textContent=UI.g==='all'?'All Marvel, in release order':G[UI.g].n;
+  if(UI.ord==='tl')r=[...r].sort((a,b)=>tlKey(a)-tlKey(b));
+  document.querySelectorAll('[data-ord]').forEach(x=>x.classList.toggle('on',(UI.ord||'rel')===x.dataset.ord));
+  $('#gridTitle').textContent=(UI.g==='all'?'All Marvel':G[UI.g].n)+(UI.ord==='tl'?', story order':', release order');
   $('#gridCount').textContent=`${r.filter(isDone).length} of ${r.length} watched`;
   $('#grid').innerHTML=r.length?r.map(card).join(''):`<div class="empty">Nothing here.</div>`;
 }
@@ -449,6 +455,7 @@ document.addEventListener('click',async e=>{
   if(b=t.closest('[data-pill]'))return pillTap(byId(b.dataset.pill));
   if(b=t.closest('[data-hide]')){const i=byId(b.dataset.hide);return undoLast(i)}
   if(b=t.closest('[data-g]')){UI.g=b.dataset.g;saveUI();render();return}
+  if(b=t.closest('[data-ord]')){UI.ord=b.dataset.ord;saveUI();render();return}
   if(b=t.closest('[data-st]')){UI.st=b.dataset.st;saveUI();render();return}
   if(t.closest('#menuBtn'))return openMenu();
   if(b=t.closest('[data-mode]')){S.mode=b.dataset.mode;commit();render();return openMenuKeep()}
