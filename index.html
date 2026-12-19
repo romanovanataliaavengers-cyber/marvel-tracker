@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marvel Tracker</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Marvel Tracker">
+<meta name="theme-color" content="#101014">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#101014;--card:#1a1a21;--card2:#23232c;--line:#2e2e39;--ink:#f2f2f5;--mute:#9a9aa8;--red:#e62429;--ok:#2fb35a;--go:#f0a020;--off:#4a4a55}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,-apple-system,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(24px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input,select,textarea{-webkit-appearance:none;appearance:none}
+input[type=date]{min-height:46px;text-align:left;display:block}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+input[type=search]::-webkit-search-decoration{-webkit-appearance:none}
+body select{background-image:linear-gradient(45deg,transparent 50%,#9a9aa8 50%),linear-gradient(135deg,#9a9aa8 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+.po img,.po svg{-webkit-touch-callout:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%}
+h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:600;letter-spacing:.2px;margin:0;line-height:1.05}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:10;background:#101014f2;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar1{display:flex;align-items:center;gap:12px;padding:12px 16px;max-width:1240px;margin:0 auto}
+.logo{width:40px;height:40px;flex:none}
+.bar1 h1{font-size:28px;flex:1}
+.menu{width:44px;height:44px;display:grid;place-items:center;border-radius:12px}
+.menu i{display:block;width:24px;height:2.5px;background:var(--ink);border-radius:2px;box-shadow:0 -8px 0 var(--ink),0 8px 0 var(--ink)}
+.prog{max-width:1240px;margin:0 auto;padding:0 16px 12px;display:flex;align-items:center;gap:12px}
+.prog .pb{flex:1;height:8px;background:var(--card2);border-radius:5px;overflow:hidden}
+.prog .pb i{display:block;height:100%;background:linear-gradient(90deg,var(--red),#f5b829);border-radius:5px;transition:width .6s}
+.prog b{font-family:Oswald;font-size:20px}
+.prog small{color:var(--mute);font-size:13px;white-space:nowrap}
+</style>
+<div class="top">
+  <div class="bar1">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#e62429"/><rect x="7" y="11" width="26" height="20" rx="2.5" fill="#fff"/><path d="M7 11l3-5h5l-3 5zm8 0l3-5h5l-3 5zm8 0l3-5h5l-3 5z" fill="#fff"/><path d="M17 16l7 5-7 5z" fill="#e62429"/></svg>
+    <h1>Marvel Tracker</h1>
+    <button class="menu" id="menuBtn" aria-label="Menu, stats and settings"><i></i></button>
+  </div>
+  <div class="prog"><b id="pct">0%</b><div class="pb"><i id="pbar" style="width:0"></i></div><small id="psub"></small></div>
+</div>
+
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:14px 16px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;white-space:nowrap;min-height:36px;padding:0 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mute);font-size:14px;font-weight:500}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:650}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}
+.sec{font-family:Oswald;font-size:20px;margin:20px 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+.sec small{font-family:Inter;font-size:13px;color:var(--mute);font-weight:500}
+.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.cw{flex:none;width:250px;scroll-snap-align:start;display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
+.cw .po{width:52px;flex:none;border-radius:7px}
+.cw .tx{flex:1}
+.cw .t{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cw .m{color:var(--mute);font-size:12.5px}
+.cw .mini{height:6px;background:var(--card2);border-radius:4px;overflow:hidden;margin-top:6px}.cw .mini i{display:block;height:100%;background:var(--go)}
+.plus{flex:none;width:44px;height:44px;border-radius:50%;background:var(--go);color:#1a1100;font-weight:800;font-size:14px}
+</style>
+<main class="wrap">
+  <input id="q" type="search" placeholder="Search all Marvel titles" autocomplete="off" aria-label="Search">
+  <div class="chips" id="gChips"></div>
+  <div class="chips" id="sChips"></div>
+  <div id="cont"></div>
+  <div class="sec"><span id="gridTitle">All titles</span><small id="gridCount"></small></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 14px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:1050px){.grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.card .po{width:100%;aspect-ratio:2/3;border-radius:6px;overflow:hidden;display:block;box-shadow:0 6px 18px #0007;position:relative;background:var(--card2)}
+.po svg,.po img{display:block;width:100%;height:100%;object-fit:cover}
+.po .ring{position:absolute;left:0;right:0;bottom:0;height:4px;background:#0008}.po .ring i{display:block;height:100%;background:var(--go)}
+.card .t{font-size:14.5px;font-weight:500;margin:8px 0 7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;min-height:2.5em}
+.card .t small{color:var(--mute)}
+.act{display:flex;align-items:center;gap:4px}
+.pill{flex:1;min-height:36px;border-radius:99px;font-size:12.5px;font-weight:650;color:#fff;padding:0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill.off{background:var(--off);color:#e6e6ee}
+.pill.ok{background:var(--ok)}
+.pill.go{background:var(--go);color:#1a1100}
+.x{flex:none;width:26px;height:36px;color:var(--mute);font-size:20px;line-height:1}
+.empty{text-align:center;color:var(--mute);padding:50px 20px;grid-column:1/-1}
+</style>
+
+<style>
+.ov{position:fixed;top:0;right:0;bottom:0;left:0;overscroll-behavior:contain;background:#000b;z-index:30;display:none;align-items:flex-end;justify-content:center}
+.ov.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:640px;max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:22px 22px 0 0;padding:10px 18px calc(26px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(30%);opacity:.5}}
+.grab{width:40px;height:5px;background:var(--line);border-radius:3px;margin:0 auto 12px}
+.dh{display:flex;gap:14px;align-items:flex-end;position:relative;padding-right:40px}
+.dh .po{width:96px;flex:none;aspect-ratio:2/3;border-radius:8px;overflow:hidden;box-shadow:0 6px 18px #0008}
+.dh h2{font-size:26px}
+.meta{color:var(--mute);font-size:13px;margin-top:6px}
+.close{position:absolute;right:0;top:0;width:40px;height:40px;border-radius:50%;background:var(--card2);color:var(--mute);font-size:17px}
+.btn{display:block;width:100%;min-height:48px;border-radius:14px;background:var(--red);color:#fff;font-weight:650;margin-top:12px}
+.btn.ghost{background:var(--card2);border:1px solid var(--line)}
+.btn.ok{background:#2fb35a26;color:#5fd884;border:1px solid #2fb35a66}
+.btn.danger{background:none;color:#ff6b6f;border:1px solid #e6242966}
+.row2{display:flex;gap:10px}.row2>*{flex:1}
+.lbl{display:block;font-size:13px;color:var(--mute);margin:20px 0 8px;font-weight:600}
+.count{display:flex;align-items:center;gap:12px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:8px}
+.count b{flex:1;text-align:center;font-family:Oswald;font-size:24px}
+.count button{width:48px;height:48px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:22px}
+.pbar{height:10px;background:var(--card2);border-radius:5px;overflow:hidden;margin-top:16px}.pbar i{display:block;height:100%;background:var(--go)}
+.season{border:1px solid var(--line);border-radius:14px;margin-top:10px;overflow:hidden}
+.sh{display:flex;align-items:center;gap:10px;padding:0 12px;min-height:50px;background:var(--card2)}
+.sh b{flex:1}.sh span{color:var(--mute);font-size:13px}
+.sm{font-size:13px;min-height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line)}
+.eps{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;padding:10px}
+.ep{height:44px;border-radius:10px;background:var(--card2);border:1px solid var(--line);color:var(--mute);font-weight:600}
+.ep.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.stars{display:flex;gap:4px}.stars button{font-size:32px;color:#3a3a46;width:44px;height:44px}.stars button.on{color:#f5b829}
+.li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.li .lt{flex:1}.li small{display:block;color:var(--mute);font-size:12.5px}
+.li .del{width:40px;height:40px;color:var(--mute);font-size:17px}
+.form{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;display:grid;gap:8px}
+.form input,.form select{background:var(--card)}
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:40px;border-radius:9px;font-size:14px;color:var(--mute)}
+.seg button.on{background:var(--ink);color:var(--bg);font-weight:650}
+.gb{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14px}
+.gb span{width:44%}.gb .pb{flex:1;height:8px;background:var(--card2);border-radius:4px;overflow:hidden}.gb .pb i{display:block;height:100%}
+.gb b{width:42px;text-align:right}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{background:var(--card2);border-radius:14px;padding:12px}.tile b{display:block;font-family:Oswald;font-size:28px}.tile span{color:var(--mute);font-size:13px}
+.note{color:var(--mute);font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;font-weight:600;font-size:14.5px;display:flex;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{min-height:36px;padding:0 12px;border-radius:10px;background:var(--bg);color:var(--ink);font-weight:700}
+.dlg{position:fixed;inset:0;background:#000c;z-index:60;display:none;align-items:center;justify-content:center;padding:24px}
+.dlg.open{display:flex}
+.dlg>div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:360px;width:100%}
+</style>
+<div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
+<div class="dlg" id="dlg"><div><p id="dlgMsg" style="margin:0 0 6px;font-weight:600"></p><div class="row2"><button class="btn ghost" id="dlgNo">Cancel</button><button class="btn" id="dlgYes">OK</button></div></div></div>
+<input type="file" id="posterFile" accept="image/*" hidden>
+<input type="file" id="restoreFile" accept="application/json,.json,.txt" hidden>
+
+<script>
+{
+/* ================= CATALOG ================= */
+const G={
+  mcu:{n:'MCU',c:'#e62429'},anim:{n:'Marvel Animation',c:'#f59e0b'},netflix:{n:'Netflix Defenders',c:'#be123c'},
+  mtv:{n:'Marvel TV',c:'#3b82f6'},xmen:{n:'X-Men (Fox)',c:'#eab308'},sony:{n:'Sony Spider-Man',c:'#8b5cf6'},
+  other:{n:'Other movies',c:'#14b8a6'},classic:{n:'Classic cartoons',c:'#ec4899'},custom:{n:'My additions',c:'#94a3b8'}
+};
+const RAW=[
+ ['Iron Man','2008-05','mcu'],['The Incredible Hulk','2008-06','mcu'],['Iron Man 2','2010-05','mcu'],['Thor','2011-05','mcu'],
+ ['Captain America: The First Avenger','2011-07','mcu'],['The Avengers','2012-05','mcu'],['Iron Man 3','2013-05','mcu'],
+ ['Thor: The Dark World','2013-11','mcu'],['Captain America: The Winter Soldier','2014-04','mcu'],['Guardians of the Galaxy','2014-08','mcu'],
+ ['Avengers: Age of Ultron','2015-05','mcu'],['Ant-Man','2015-07','mcu'],['Captain America: Civil War','2016-05','mcu'],
+ ['Doctor Strange','2016-11','mcu'],['Guardians of the Galaxy Vol. 2','2017-05','mcu'],['Spider-Man: Homecoming','2017-07','mcu'],
+ ['Thor: Ragnarok','2017-11','mcu'],['Black Panther','2018-02','mcu'],['Avengers: Infinity War','2018-04','mcu'],
+ ['Ant-Man and the Wasp','2018-07','mcu'],['Captain Marvel','2019-03','mcu'],['Avengers: Endgame','2019-04','mcu'],
+ ['Spider-Man: Far From Home','2019-07','mcu'],['Black Widow','2021-07','mcu'],['Shang-Chi and the Legend of the Ten Rings','2021-09','mcu'],
+ ['Eternals','2021-11','mcu'],['Spider-Man: No Way Home','2021-12','mcu'],['Doctor Strange in the Multiverse of Madness','2022-05','mcu'],
+ ['Thor: Love and Thunder','2022-07','mcu'],['Werewolf by Night','2022-10','mcu','sp'],['Black Panther: Wakanda Forever','2022-11','mcu'],
+ ['The Guardians of the Galaxy Holiday Special','2022-11','mcu','sp'],['Ant-Man and the Wasp: Quantumania','2023-02','mcu'],
+ ['Guardians of the Galaxy Vol. 3','2023-05','mcu'],['The Marvels','2023-11','mcu'],['Deadpool & Wolverine','2024-07','mcu'],
+ ['Captain America: Brave New World','2025-02','mcu'],['Thunderbolts*','2025-05','mcu'],['The Fantastic Four: First Steps','2025-07','mcu'],
+ ['The Punisher: One Last Kill','2026-05','mcu','sp'],['Spider-Man: Brand New Day','2026-07','mcu'],['Avengers: Doomsday','2026-12','mcu'],
+ ['WandaVision','2021-01','mcu',[9]],['The Falcon and the Winter Soldier','2021-03','mcu',[6]],['Loki','2021-06','mcu',[6,6]],
+ ['Hawkeye','2021-11','mcu',[6]],['Moon Knight','2022-03','mcu',[6]],['Ms. Marvel','2022-06','mcu',[6]],
+ ['She-Hulk: Attorney at Law','2022-08','mcu',[9]],['Secret Invasion','2023-06','mcu',[6]],['Echo','2024-01','mcu',[5]],
+ ['Agatha All Along','2024-09','mcu',[9]],['Daredevil: Born Again','2025-03','mcu',[9,8]],['Ironheart','2025-06','mcu',[6]],
+ ['Wonder Man','2026-01','mcu',[8]],['VisionQuest','2026-10','mcu',[8]],
+ ['M.O.D.O.K.','2021-05','anim',[10]],['What If...?','2021-08','anim',[9,9,8]],['Hit-Monkey','2021-11','anim',[10,10]],
+ ['I Am Groot','2022-08','anim',[5,5]],["X-Men '97",'2024-03','anim',[10,9]],['Your Friendly Neighborhood Spider-Man','2025-01','anim',[10]],
+ ['Eyes of Wakanda','2025-08','anim',[4]],['Marvel Zombies','2025-09','anim',[4]],
+ ['Daredevil','2015-04','netflix',[13,13,13]],['Jessica Jones','2015-11','netflix',[13,13,13]],['Luke Cage','2016-09','netflix',[13,13]],
+ ['Iron Fist','2017-03','netflix',[13,10]],['The Defenders','2017-08','netflix',[8]],['The Punisher','2017-11','netflix',[13,13]],
+ ['Agents of S.H.I.E.L.D.','2013-09','mtv',[22,22,22,22,22,13,13]],['Agent Carter','2015-01','mtv',[8,10]],['Inhumans','2017-09','mtv',[8]],
+ ['Runaways','2017-11','mtv',[10,13,10]],['Cloak & Dagger','2018-06','mtv',[10,10]],['Helstrom','2020-10','mtv',[10]],
+ ['X-Men','2000-07','xmen'],['X2: X-Men United','2003-05','xmen'],['X-Men: The Last Stand','2006-05','xmen'],
+ ['X-Men Origins: Wolverine','2009-05','xmen'],['X-Men: First Class','2011-06','xmen'],['The Wolverine','2013-07','xmen'],
+ ['X-Men: Days of Future Past','2014-05','xmen'],['Deadpool','2016-02','xmen'],['X-Men: Apocalypse','2016-05','xmen'],
+ ['Legion','2017-02','xmen',[8,11,8]],['Logan','2017-03','xmen'],['The Gifted','2017-10','xmen',[13,16]],['Deadpool 2','2018-05','xmen'],
+ ['Dark Phoenix','2019-06','xmen'],['The New Mutants','2020-08','xmen'],
+ ['Spider-Man','2002-05','sony'],['Spider-Man 2','2004-06','sony'],['Spider-Man 3','2007-05','sony'],['The Amazing Spider-Man','2012-07','sony'],
+ ['The Amazing Spider-Man 2','2014-05','sony'],['Venom','2018-10','sony'],['Spider-Man: Into the Spider-Verse','2018-12','sony'],
+ ['Venom: Let There Be Carnage','2021-10','sony'],['Morbius','2022-04','sony'],['Spider-Man: Across the Spider-Verse','2023-06','sony'],
+ ['Madame Web','2024-02','sony'],['Venom: The Last Dance','2024-10','sony'],['Kraven the Hunter','2024-12','sony'],['Spider-Noir','2026-05','sony',[8]],
+ ['Howard the Duck','1986-08','other'],['The Punisher','1989-10','other'],['Captain America','1990-12','other'],['Blade','1998-08','other'],
+ ['Blade II','2002-03','other'],['Daredevil','2003-02','other'],['Hulk','2003-06','other'],['The Punisher','2004-04','other'],
+ ['Blade: Trinity','2004-12','other'],['Elektra','2005-01','other'],['Man-Thing','2005-04','other'],['Fantastic Four','2005-07','other'],
+ ['Ghost Rider','2007-02','other'],['Fantastic Four: Rise of the Silver Surfer','2007-06','other'],['Punisher: War Zone','2008-12','other'],
+ ['Ghost Rider: Spirit of Vengeance','2012-02','other'],['Big Hero 6','2014-11','other'],['Fantastic Four','2015-08','other'],
+ ['X-Men: The Animated Series','1992-10','classic',[13,13,19,18,13]],['Spider-Man: The Animated Series','1994-11','classic',[13,14,14,11,13]],
+ ['The Spectacular Spider-Man','2008-03','classic',[13,13]],["The Avengers: Earth's Mightiest Heroes",'2010-10','classic',[26,26]]
+];
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const CAT=RAW.map(([t,d,g,x])=>({id:slug(t)+'-'+d.slice(0,4)+(Array.isArray(x)?'-tv':''),t,d,g,k:Array.isArray(x)?'series':x==='sp'?'special':'film',s:Array.isArray(x)?x:null}));
+
+/* ================= STATE ================= */
+const KEY='marvelTracker.v1',UIKEY='marvelTracker.ui';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const blank=()=>({v:2,p:{},r:{},n:{},logs:[],custom:[],xs:{},excl:[],hide:[],img:{},mode:'title',u:0});
+const fix=d=>{const s=Object.assign(blank(),d||{});delete s.view;delete s.L;return s};
+let S=(()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return d&&d.p?fix(d):blank()}catch(e){return blank()}})();
+let UI={g:'all',st:'all',q:''};try{Object.assign(UI,JSON.parse(localStorage.getItem(UIKEY))||{});UI.q=''}catch(e){}
+const saveUI=()=>{try{localStorage.setItem(UIKEY,JSON.stringify(UI))}catch(e){}};
+
+/* --- everything is saved on this device: localStorage for progress, IndexedDB for poster photos --- */
+let sync='local';
+function commit(){S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Couldn’t save. Is Private Browsing on?')}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const IMG={};let idbP=null;
+function idb(){return idbP||(idbP=new Promise((ok,no)=>{try{const r=indexedDB.open('marvelTracker',1);r.onupgradeneeded=()=>r.result.createObjectStore('posters');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}))}
+async function idbDo(mode,fn){const d=await idb();return new Promise((ok,no)=>{const tx=d.transaction('posters',mode),st=tx.objectStore('posters');const r=fn(st);tx.oncomplete=()=>ok(r&&r.result);tx.onerror=()=>no(tx.error)})}
+async function loadPosters(){try{const d=await idb();await new Promise(ok=>{const tx=d.transaction('posters','readonly'),cur=tx.objectStore('posters').openCursor();
+  cur.onsuccess=()=>{const c=cur.result;if(c){IMG[c.key]=URL.createObjectURL(c.value);c.continue()}};tx.oncomplete=ok;tx.onerror=ok});render()}catch(e){}}
+async function savePoster(id,blob){await idbDo('readwrite',st=>st.put(blob,id));if(IMG[id])URL.revokeObjectURL(IMG[id]);IMG[id]=URL.createObjectURL(blob)}
+async function dropPoster(id){try{await idbDo('readwrite',st=>st.delete(id))}catch(e){}if(IMG[id])URL.revokeObjectURL(IMG[id]);delete IMG[id]}
+
+/* ================= MODEL ================= */
+function all(){return CAT.concat(S.custom).map(i=>i.s&&S.xs[i.id]?Object.assign({},i,{s:i.s.concat(S.xs[i.id])}):i).sort((a,b)=>a.d.localeCompare(b.d))}
+const byId=id=>all().find(i=>i.id===id);
+const P=id=>S.p[id]||(S.p[id]={});
+const tot=i=>i.s?i.s.reduce((a,b)=>a+b,0):1;
+function cnt(i){const p=S.p[i.id];if(!p)return 0;if(!i.s)return p.w?1:0;let c=0;
+  for(const k in p.e||{}){const[s,e]=k.split('.').map(Number);if(s>=1&&s<=i.s.length&&e>=1&&e<=i.s[s-1])c++}return c}
+const isDone=i=>cnt(i)===tot(i);
+function nextEp(i){const e=(S.p[i.id]||{}).e||{};for(let s=1;s<=i.s.length;s++)for(let n=1;n<=i.s[s-1];n++)if(!e[s+'.'+n])return[s,n];return null}
+function lastAct(i){const p=S.p[i.id];if(!p)return 0;return Math.max(p.w||0,0,...Object.values(p.e||{}))}
+const fullRw=i=>S.logs.filter(l=>l.id===i.id&&l.sc==='all').length;
+const views=i=>isDone(i)?1+fullRw(i):0;
+const counted=()=>all().filter(i=>!S.excl.includes(i.g)&&!S.hide.includes(i.id));
+function overall(){let n=0,comp=0,fr=0,ft=0,fd=0,et=0,ed=0;
+  for(const i of counted()){const t=tot(i),c=cnt(i);n++;fr+=c/t;if(c===t)comp++;if(i.s){et+=t;ed+=c}else{ft++;fd+=c}}
+  return{n,comp,ft,fd,et,ed,pct:n?(S.mode==='title'?fr/n:(fd+ed)/(ft+et)):0}}
+const pctTxt=p=>{const v=Math.floor(p*1000)/10;return(v%1===0?v.toFixed(0):v.toFixed(1))+'%'};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtD=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
+const tsDay=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtT=ts=>new Date(ts).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+function scopeLbl(i,sc){if(sc==='all')return i.s?'Whole series':'Full rewatch';const m=/^s(\d+)(?:e(\d+))?$/.exec(sc||'');return m?(m[2]?`S${m[1]} E${m[2]}`:`Season ${m[1]}`):''}
+
+/* actions, all undoable */
+function act(msg,fn){const before=JSON.stringify(S);const i0=null;fn();commit();render();if(cur)drawDetail();toast(msg,()=>{S=fix(JSON.parse(before));commit();render();if(cur)drawDetail()})}
+const dts=d=>{const[y,m,dd]=d.split('-').map(Number);return d===today()?Date.now():new Date(y,m-1,dd,20,0).getTime()};
+const markFilm=(i,on,ts)=>{const p=P(i.id);if(on)p.w=p.w||ts||Date.now();else delete p.w};
+const markEp=(i,s,n,on,ts)=>{const p=P(i.id);p.e=p.e||{};if(on)p.e[s+'.'+n]=p.e[s+'.'+n]||ts||Date.now();else delete p.e[s+'.'+n]};
+function markAll(i,on,ts){if(!i.s)return markFilm(i,on,ts);i.s.forEach((n,si)=>{for(let k=1;k<=n;k++)markEp(i,si+1,k,on,ts)})}
+function addRewatch(i,sc,d,note){S.logs.push({i:uid(),id:i.id,d:d||today(),sc,n:note||''})}
+
+/* ================= POSTER ART ================= */
+const PAL=[['#d1342a','#4a0d0a','#ff9a6b'],['#2457c5','#0a1a45','#8fb4ff'],['#7a35b8','#210c38','#d4a8ff'],['#168a80','#06302c','#8fe8dc'],
+ ['#d48a16','#4a2a04','#ffd27a'],['#3346b0','#0c1442','#a5b2ff'],['#a0328a','#2c0a27','#ffa8ec'],['#128aa3','#062c35','#9ae6f7'],['#b8432a','#3a1008','#ffb08f'],['#4d6b1f','#142008','#cfe89a']];
+function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+function rng(seed){let x=seed||1;return()=>(x=Math.imul(x^x>>>15,2246822507)^Math.imul(x^x>>>13,3266489909),((x>>>=0)%1000)/1000)}
+const FIG='M-8 -60a8 8 0 1 1 16 0a8 8 0 1 1-16 0M-10-48h20l5 42h-6l-3 46h-6l-2-36-2 36h-6l-3-46h-6z';
+function motif(t,r,c){const dk=c[1],lt=c[2];
+  if(/avengers|defenders|fantastic|x-men|x2|thunderbolts|guardians|eternals|gifted|runaways|mutants|inhumans|agents of|zombies|what if|earth's/i.test(t))
+    return `<circle cx="100" cy="130" r="70" fill="${lt}" opacity=".35"/><path d="M0 215 L50 185 L100 200 L150 178 L200 205 V300 H0Z" fill="${dk}"/>`+
+      [[62,.85],[100,1],[138,.85]].map(([x,s])=>`<path d="${FIG}" transform="translate(${x} ${192-10*s}) scale(${s})" fill="${dk}"/>`).join('');
+  if(/wolverine|logan|deadpool|blade|werewolf|man-thing|legion|moon knight|howard|hulk|ghost rider|monkey|helstrom/i.test(t))
+    return `<circle cx="128" cy="92" r="38" fill="${lt}" opacity=".55"/><path d="M0 230 L60 170 L95 190 L130 150 L200 210 V300 H0Z" fill="${dk}"/><path d="${FIG}" transform="translate(126 148) scale(.9)" fill="${dk}"/>`;
+  if(/spider|daredevil|jessica|luke|iron fist|punisher|hawkeye|ms\. marvel|venom|kraven|madame|morbius|noir|cloak|echo|wonder man|elektra|she-hulk|ironheart|carter|big hero/i.test(t)){
+    let p='',x=0;while(x<200){const w=12+r()*22,h=40+r()*110;p+=`M${x.toFixed(0)} 300V${(230-h).toFixed(0)}h${w.toFixed(0)}V300z`;x+=w+1}
+    return `<circle cx="${60+r()*80}" cy="70" r="26" fill="${lt}" opacity=".5"/><path d="${p}" fill="${dk}"/>`+
+      (/spider|venom/i.test(t)?`<path d="M100 0V120" stroke="${dk}" stroke-width="1.5"/><path d="${FIG}" transform="translate(100 182) scale(.7)" fill="${dk}"/>`:'')}
+  if(/thor|galaxy|marvels|captain marvel|silver surfer|quantum|loki|groot|invasion|vision|agatha|strange|ant-man|wakanda|panther|eyes/i.test(t)){
+    let st='';for(let k=0;k<26;k++)st+=`<circle cx="${(r()*200).toFixed(0)}" cy="${(r()*170).toFixed(0)}" r="${(r()*1.6+.4).toFixed(1)}" fill="${lt}"/>`;
+    return st+`<circle cx="150" cy="70" r="24" fill="${lt}" opacity=".6"/><circle cx="100" cy="420" r="230" fill="${dk}"/><path d="${FIG}" transform="translate(100 186) scale(.8)" fill="${dk}"/>`}
+  if(/iron man|captain america|falcon|shang|black widow|first avenger/i.test(t))
+    return `<circle cx="100" cy="120" r="62" fill="${lt}" opacity=".4"/><path d="M0 240 L70 200 L120 222 L200 190 V300 H0Z" fill="${dk}"/><path d="${FIG}" transform="translate(100 120) rotate(-28) scale(.9)" fill="${dk}"/>`;
+  return `<circle cx="100" cy="115" r="58" fill="${lt}" opacity=".45"/><path d="M0 225 L45 185 L80 205 L120 165 L160 200 L200 175 V300 H0Z" fill="${dk}"/><path d="${FIG}" transform="translate(100 172)" fill="${dk}"/>`;
+}
+function wrapLines(s,max){const w=s.split(/\s+/);const out=[];let l='';for(const x of w){if((l+' '+x).trim().length>max&&l){out.push(l);l=x}else l=(l+' '+x).trim()}if(l)out.push(l);return out}
+function art(i){const h=hash(i.id),c=PAL[h%PAL.length],r=rng(h);
+  let [main,sub]=i.t.split(/:\s*/);main=main.replace(/^The\s+/i,'').toUpperCase();
+  const lines=wrapLines(main,10).slice(0,3),len=Math.max(...lines.map(x=>x.length));
+  const fs=Math.min(40,Math.floor(180/(len*.56+.4)));
+  const y0=288-(sub?20:0)-(lines.length-1)*fs*.95;
+  const gid='g'+h.toString(36);
+  return `<svg viewBox="0 0 200 300" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs>
+  <rect width="200" height="300" fill="url(#${gid})"/>${motif(i.t,r,c)}
+  <rect width="200" height="300" fill="none" stroke="${c[2]}" stroke-opacity=".25" stroke-width="3"/>
+  <g font-family="Oswald,Impact,sans-serif" font-weight="700" text-anchor="middle" fill="${c[2]}">
+  ${lines.map((l,k)=>`<text x="100" y="${(y0+k*fs*.95).toFixed(0)}" font-size="${fs}" opacity=".92"${l.length*fs*.56>176?' textLength="176" lengthAdjust="spacingAndGlyphs"':''}>${esc(l)}</text>`).join('')}
+  ${sub?`<text x="100" y="288" font-size="${Math.min(15,Math.floor(300/sub.length))}" opacity=".8" letter-spacing=".5">${esc(sub.toUpperCase())}</text>`:''}</g></svg>`}
+const poster=i=>IMG[i.id]?`<img src="${IMG[i.id]}" alt="">`:art(i);
+
+/* ================= RENDER ================= */
+function pill(i){const v=views(i);if(v)return[`Watched${v>1?' '+v+'x':''}`,'ok'];
+  if(i.s){const c=cnt(i);if(c){const[s,n]=nextEp(i);return[`+ S${s} E${n}`,'go']}return[`${tot(i)} eps`,'off']}return['Unwatched','off']}
+function card(i){const[l,k]=pill(i),f=i.s&&!isDone(i)&&cnt(i)?cnt(i)/tot(i):0;
+  return `<div class="card"><button class="po" data-open="${i.id}" aria-label="Open ${esc(i.t)}">${poster(i)}${f?`<span class="ring"><i style="width:${f*100}%"></i></span>`:''}</button>
+  <div class="t">${esc(i.t)} <small>${i.d.slice(0,4)}</small></div>
+  <div class="act"><button class="pill ${k}" data-pill="${i.id}">${esc(l)}</button><button class="x" data-hide="${i.id}" aria-label="Remove ${esc(i.t)} from list">✕</button></div></div>`}
+function render(){
+  const o=overall();$('#pct').textContent=pctTxt(o.pct);$('#pbar').style.width=o.pct*100+'%';
+  $('#psub').textContent=`${o.fd}/${o.ft} movies · ${o.ed}/${o.et} eps`;
+  const A=all(),vis=A.filter(i=>!S.hide.includes(i.id));
+  $('#gChips').innerHTML=[['all','All Marvel',null],...Object.keys(G).filter(g=>A.some(i=>i.g===g)).map(g=>[g,G[g].n,G[g].c])]
+    .map(([k,n,c])=>`<button class="chip ${UI.g===k?'on':''}" data-g="${k}">${c?`<i style="background:${c}"></i>`:''}${esc(n)}</button>`).join('');
+  $('#sChips').innerHTML=[['all','Everything'],['todo','Unwatched'],['prog','In progress'],['done','Watched'],['rw','Rewatched'],['movies','Movies'],['series','Series']]
+    .map(([k,n])=>`<button class="chip ${UI.st===k?'on':''}" data-st="${k}">${n}</button>`).join('');
+  const cont=vis.filter(i=>i.s&&cnt(i)>0&&!isDone(i)).sort((a,b)=>lastAct(b)-lastAct(a)).slice(0,8);
+  $('#cont').innerHTML=cont.length&&!UI.q?`<div class="sec">Continue watching<small>${cont.length} in progress</small></div><div class="strip">${cont.map(i=>{const[s,n]=nextEp(i);
+    return `<div class="cw"><button class="po" data-open="${i.id}" aria-label="Open ${esc(i.t)}">${poster(i)}</button><div class="tx"><div class="t">${esc(i.t)}</div><div class="m">Next: S${s} E${n} · ${cnt(i)}/${tot(i)}</div><div class="mini"><i style="width:${cnt(i)/tot(i)*100}%"></i></div></div><button class="plus" data-pill="${i.id}" aria-label="Mark S${s} E${n} watched">+1</button></div>`}).join('')}</div>`:'';
+  let r=vis;
+  if(UI.g!=='all')r=r.filter(i=>i.g===UI.g);
+  const st=UI.st;
+  if(st==='todo')r=r.filter(i=>!cnt(i));if(st==='prog')r=r.filter(i=>cnt(i)&&!isDone(i));if(st==='done')r=r.filter(isDone);
+  if(st==='rw')r=r.filter(i=>S.logs.some(l=>l.id===i.id));if(st==='movies')r=r.filter(i=>!i.s);if(st==='series')r=r.filter(i=>i.s);
+  const q=norm(UI.q);if(q)r=r.filter(i=>norm(i.t).includes(q)||i.d.startsWith(q));
+  $('#gridTitle').textContent=UI.g==='all'?'All Marvel, in release order':G[UI.g].n;
+  $('#gridCount').textContent=`${r.filter(isDone).length} of ${r.length} watched`;
+  $('#grid').innerHTML=r.length?r.map(card).join(''):`<div class="empty">Nothing here.</div>`;
+}
+
+/* ================= SHEETS ================= */
+const ov=$('#ov'),sheet=$('#sheet');let cur=null,openS=new Set(),rwOpen=false,addS=false;
+function openSheet(html){sheet.innerHTML=html;ov.classList.add('open');sheet.scrollTop=0;document.body.style.overflow='hidden'}
+function closeSheet(){ov.classList.remove('open');cur=null;document.body.style.overflow=''}
+function openDetail(id){const i=byId(id);if(!i)return;cur=id;rwOpen=false;addS=false;openS=new Set();if(i.s){const ne=nextEp(i);openS.add(ne?ne[0]:1)}drawDetail();ov.classList.add('open');sheet.scrollTop=0;document.body.style.overflow='hidden'}
+function drawDetail(){
+  const i=byId(cur);if(!i)return closeSheet();
+  const keep=sheet.scrollTop,c=cnt(i),t=tot(i),p=S.p[i.id]||{},e=p.e||{},v=views(i);
+  const logs=S.logs.filter(l=>l.id===i.id).sort((a,b)=>b.d.localeCompare(a.d)||b.i.localeCompare(a.i));
+  let body='';
+  if(i.s){const ne=nextEp(i);
+    body+=`<div class="pbar"><i style="width:${c/t*100}%"></i></div><div class="meta">${c} of ${t} episodes · ${pctTxt(c/t)}</div>
+     ${ne?`<button class="btn" data-next>Watched S${ne[0]} E${ne[1]}</button>`:''}
+     ${i.s.map((n,si)=>{const s=si+1;let sc=0;for(let k=1;k<=n;k++)if(e[s+'.'+k])sc++;const o=openS.has(s);
+       return `<div class="season"><div class="sh" data-stog="${s}" role="button"><b>${o?'▾':'▸'} Season ${s}</b><span>${sc}/${n}</span><button class="sm" data-sall="${s}">${sc===n?'Unmark':'Mark all'}</button></div>
+       ${o?`<div class="eps">${Array.from({length:n},(_,k)=>`<button class="ep ${e[s+'.'+(k+1)]?'on':''}" data-ep="${s}.${k+1}" aria-label="Season ${s} episode ${k+1}">${k+1}</button>`).join('')}</div>`:''}</div>`}).join('')}
+     <div class="row2">${c<t?`<button class="btn ghost" data-all="1">Mark whole series</button>`:`<button class="btn ghost" data-all="0">Reset episodes</button>`}<button class="btn ghost" data-addsn>+ Add season</button></div>
+     ${addS?`<div class="form"><input id="snN" type="number" inputmode="numeric" min="1" placeholder="Episodes in season ${i.s.length+1}"><button class="btn" data-addsnok style="margin:0">Add season ${i.s.length+1}</button></div>`:''}
+     ${(S.xs[i.id]||[]).length?`<button class="btn ghost" data-rmsn>Remove season ${i.s.length} (added by you)</button>`:''}`;
+  }
+  body+=`<span class="lbl">Times watched</span>
+   <div class="count"><button data-dec aria-label="One less">−</button><b>${v?'Watched'+(v>1?' '+v+'x':''):'Unwatched'}</b><button data-inc aria-label="One more">+</button></div>
+   <div class="note" style="margin-top:6px">${i.s?'+ marks the whole series watched, then each tap logs a full rewatch.':'Each + after the first logs a rewatch for today.'}</div>`;
+  const scopes=i.s?[['all','Whole series'],...i.s.map((_,k)=>['s'+(k+1),'Season '+(k+1)]),['ep','One episode']]:[['all','Full rewatch']];
+  sheet.innerHTML=`<div class="grab"></div>
+   <div class="dh"><button class="po" data-poster aria-label="Choose a poster photo">${poster(i)}</button><div><h2>${esc(i.t)}</h2><div class="meta"><span style="color:${G[i.g].c}">●</span> ${esc(G[i.g].n)} · ${i.d.slice(0,4)} · ${i.s?i.s.length+' season'+(i.s.length>1?'s':''):i.k==='special'?'Special':'Movie'}</div></div>
+     <button class="close" data-close aria-label="Close">✕</button></div>
+   ${body}
+   <span class="lbl">Watch history</span>
+   <button class="btn" data-rw style="margin-top:0">${rwOpen?'Cancel':'+ Add a past watch'}</button>
+   ${rwOpen?`<div class="form"><div class="note">Pick what you watched and when. If you hadn't marked it yet, it counts as your first watch; otherwise it's logged as a rewatch.</div><select id="rwSc" aria-label="What you watched">${scopes.map(([a,b])=>`<option value="${a}">${b}</option>`).join('')}</select>
+     <div class="row2" id="rwEp" style="display:none"><select id="rwS" aria-label="Season">${(i.s||[]).map((_,k)=>`<option value="${k+1}">Season ${k+1}</option>`).join('')}</select><input id="rwE" type="number" inputmode="numeric" min="1" placeholder="Episode"></div>
+     <input id="rwD" type="date" value="${today()}" max="${today()}" aria-label="Date"><input id="rwN" placeholder="Note, e.g. with friends" aria-label="Note">
+     <button class="btn" data-rwok style="margin:0">Save watch</button></div>`:''}
+   ${!i.s&&p.w?`<div class="li"><div class="lt">First watch<small>Tap the date to change it</small></div><input id="fw" type="date" value="${tsDay(p.w)}" max="${today()}" style="width:auto" aria-label="First watch date"></div>`:''}
+   ${logs.map(l=>`<div class="li"><div class="lt">${scopeLbl(i,l.sc)}<small>${fmtD(l.d)}${l.n?' · '+esc(l.n):''}</small></div><button class="del" data-rwdel="${l.i}" aria-label="Delete entry">✕</button></div>`).join('')}
+   <span class="lbl">Your rating</span>
+   <div class="stars">${[1,2,3,4,5].map(n=>`<button data-rate="${n}" class="${n<=(S.r[i.id]||0)?'on':''}" aria-label="${n} stars">★</button>`).join('')}</div>
+   <span class="lbl">Notes</span><textarea id="note" rows="3" placeholder="Favourite scenes, post-credit theories…">${esc(S.n[i.id]||'')}</textarea>
+   <span class="lbl">Poster</span>
+   <div class="row2"><button class="btn ghost" data-poster style="margin-top:0">${IMG[i.id]?'Change photo':'Choose poster from my photos'}</button>${IMG[i.id]?`<button class="btn ghost" data-artreset style="margin-top:0">Back to artwork</button>`:''}</div>
+   <button class="btn danger" data-hidei>${S.hide.includes(i.id)?'Show in my list again':'Remove from my list'}</button>
+   ${i.id.startsWith('c-')?`<button class="btn danger" data-delc>Delete this title for good</button>`:''}`;
+  sheet.scrollTop=keep;
+}
+function openMenu(){cur=null;
+  const o=overall(),A=all(),yr=String(new Date().getFullYear());
+  const rw={};S.logs.forEach(l=>rw[l.id]=(rw[l.id]||0)+1);
+  const most=Object.entries(rw).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([id,n])=>[byId(id),n]).filter(x=>x[0]);
+  const rated=A.filter(i=>S.r[i.id]).sort((a,b)=>S.r[b.id]-S.r[a.id]).slice(0,6);
+  const hidden=A.filter(i=>S.hide.includes(i.id));
+  const gs=Object.keys(G).filter(g=>A.some(i=>i.g===g));
+  const gst=g=>{let n=0,fr=0,d=0,t=0;for(const i of A)if(i.g===g&&!S.hide.includes(i.id)){const c=cnt(i),tt=tot(i);n++;fr+=c/tt;d+=c;t+=tt}return n?(S.mode==='title'?fr/n:d/t):0};
+  openSheet(`<div class="grab"></div><div class="dh" style="align-items:center"><h2>Stats & settings</h2><button class="close" data-close aria-label="Close">✕</button></div>
+   <div class="tiles" style="margin-top:16px">
+    <div class="tile"><b>${pctTxt(o.pct)}</b><span>of all Marvel</span></div><div class="tile"><b>${o.comp}/${o.n}</b><span>titles finished</span></div>
+    <div class="tile"><b>${S.logs.length}</b><span>rewatches logged</span></div><div class="tile"><b>${S.logs.filter(l=>l.d.startsWith(yr)).length}</b><span>rewatches in ${yr}</span></div></div>
+   <span class="lbl">By universe</span>
+   ${gs.map(g=>`<div class="gb" style="opacity:${S.excl.includes(g)?.4:1}"><span>${esc(G[g].n)}</span><div class="pb"><i style="width:${gst(g)*100}%;background:${G[g].c}"></i></div><b>${Math.floor(gst(g)*100)}%</b></div>`).join('')}
+   <span class="lbl">Most rewatched</span>
+   ${most.length?most.map(([i,n])=>`<div class="li" data-open="${i.id}" role="button"><div class="lt">${esc(i.t)}<small>${i.d.slice(0,4)}</small></div><b>${n}x</b></div>`).join(''):'<div class="note">Tap a green Watched button again to log a rewatch.</div>'}
+   <span class="lbl">Top rated</span>
+   ${rated.length?rated.map(i=>`<div class="li" data-open="${i.id}" role="button"><div class="lt">${esc(i.t)}</div><span style="color:#f5b829">${'★'.repeat(S.r[i.id])}</span></div>`).join(''):'<div class="note">Rate titles from their poster page.</div>'}
+   <span class="lbl">The big percentage counts</span>
+   <div class="seg"><button data-mode="title" class="${S.mode==='title'?'on':''}">Each title equally</button><button data-mode="item" class="${S.mode==='item'?'on':''}">Every movie & episode</button></div>
+   <span class="lbl">Universes in my total</span>
+   <div class="chips" style="flex-wrap:wrap">${gs.map(g=>`<button class="chip ${S.excl.includes(g)?'':'on'}" data-excl="${g}"><i style="background:${G[g].c}"></i>${esc(G[g].n)}</button>`).join('')}</div>
+   <span class="lbl">Removed from my list${hidden.length?' · '+hidden.length:''}</span>
+   ${hidden.length?hidden.map(i=>`<div class="li"><div class="lt">${esc(i.t)}<small>${i.d.slice(0,4)}</small></div><button class="sm" data-unhide="${i.id}">Bring back</button></div>`).join(''):'<div class="note">Titles you remove with ✕ show up here.</div>'}
+   <span class="lbl">Missing a title?</span><button class="btn ghost" data-addt style="margin-top:0">+ Add a movie or show</button>
+   <span class="lbl">Backup</span>
+   <div class="note">Everything is saved on this phone only, with no account. Export a backup now and then (poster photos aren’t included).</div>
+   <div class="row2"><button class="btn ghost" data-export>Export backup</button><button class="btn ghost" data-restore>Restore from file</button></div>
+   <button class="btn danger" data-wipe>Reset everything</button>
+   <p class="note" style="text-align:center;margin-top:16px">${CAT.length} titles · catalog updated Dec 2026</p>`)}
+function openAdd(){cur=null;openSheet(`<div class="grab"></div><div class="dh" style="align-items:center"><h2>Add a title</h2><button class="close" data-close aria-label="Close">✕</button></div>
+  <span class="lbl">Title</span><input id="aT" placeholder="e.g. Ultimate Spider-Man" autocomplete="off">
+  <span class="lbl">Type</span><div class="seg" id="aK"><button data-k="film" class="on">Movie</button><button data-k="special">Special</button><button data-k="series">Series</button></div>
+  <div id="aSW" style="display:none"><span class="lbl">Episodes per season</span><input id="aS" placeholder="e.g. 26, 26, 26"></div>
+  <div class="row2"><div><span class="lbl">Year</span><input id="aY" type="number" inputmode="numeric" placeholder="2012"></div>
+  <div><span class="lbl">Universe</span><select id="aG">${Object.keys(G).map(g=>`<option value="${g}" ${g==='custom'?'selected':''}>${esc(G[g].n)}</option>`).join('')}</select></div></div>
+  <button class="btn" data-addok>Add title</button>`)}
+
+/* ================= DIALOG + TOAST ================= */
+function ask(msg,yes){return new Promise(res=>{$('#dlgMsg').textContent=msg;$('#dlgYes').textContent=yes||'OK';$('#dlg').classList.add('open');
+  const done=v=>{$('#dlg').classList.remove('open');$('#dlgYes').onclick=$('#dlgNo').onclick=null;res(v)};$('#dlgYes').onclick=()=>done(true);$('#dlgNo').onclick=()=>done(false)})}
+let tT,undoFn=null;
+function toast(m,undo){$('#toastMsg').textContent=m;undoFn=undo||null;$('#toastUndo').style.display=undo?'':'none';$('#toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('on'),undo?4500:2200)}
+$('#toastUndo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('#toast').classList.remove('on')};
+
+/* ================= EVENTS ================= */
+function pillTap(i){
+  if(!i.s){if(!isDone(i))return act(`Watched · ${i.t}`,()=>markFilm(i,true));return act(`Watched ${views(i)+1}x · ${i.t}`,()=>addRewatch(i,'all'))}
+  if(isDone(i))return act(`Watched ${views(i)+1}x · ${i.t}`,()=>addRewatch(i,'all'));
+  if(!cnt(i))return openDetail(i.id);
+  const[s,n]=nextEp(i);act(`${i.t} · S${s} E${n} watched`+(cnt(i)+1===tot(i)?' · series complete!':''),()=>markEp(i,s,n,true));
+}
+document.addEventListener('click',async e=>{
+  const t=e.target;let b;
+  if(t.closest('#dlg')||t.closest('#toast'))return;
+  if(t===ov)return closeSheet();
+  if(t.closest('[data-close]'))return closeSheet();
+  if(b=t.closest('[data-open]'))return openDetail(b.dataset.open);
+  if(b=t.closest('[data-pill]'))return pillTap(byId(b.dataset.pill));
+  if(b=t.closest('[data-hide]')){const i=byId(b.dataset.hide);return act(`Removed ${i.t}`,()=>S.hide.push(i.id))}
+  if(b=t.closest('[data-g]')){UI.g=b.dataset.g;saveUI();render();return}
+  if(b=t.closest('[data-st]')){UI.st=b.dataset.st;saveUI();render();return}
+  if(t.closest('#menuBtn'))return openMenu();
+  if(b=t.closest('[data-mode]')){S.mode=b.dataset.mode;commit();render();return openMenuKeep()}
+  if(b=t.closest('[data-excl]')){const g=b.dataset.excl;S.excl=S.excl.includes(g)?S.excl.filter(x=>x!==g):[...S.excl,g];commit();render();return openMenuKeep()}
+  if(b=t.closest('[data-unhide]')){S.hide=S.hide.filter(x=>x!==b.dataset.unhide);commit();render();return openMenuKeep()}
+  if(t.closest('[data-addt]'))return openAdd();
+  if(b=t.closest('#aK [data-k]')){sheet.querySelectorAll('#aK button').forEach(x=>x.classList.toggle('on',x===b));$('#aSW').style.display=b.dataset.k==='series'?'block':'none';return}
+  if(t.closest('[data-addok]'))return saveCustom();
+  if(t.closest('[data-export]')){const f=new File([JSON.stringify(Object.assign({app:'marvel-tracker'},S))],`marvel-tracker-backup-${today()}.json`,{type:'application/json'});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(er){if(er&&er.name==='AbortError')return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();return toast('Backup saved')}
+  if(t.closest('[data-copy]')){try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Backup copied. Paste it into Notes to keep it.')}catch(er){toast('Copying isn’t allowed here')}return}
+  if(t.closest('[data-restore]'))return $('#restoreFile').click();
+  if(t.closest('[data-wipe]')){if(await ask('Reset all progress, ratings, notes and rewatches?','Reset')){const before=JSON.stringify(S);S=blank();S.u=Date.now();commit();render();closeSheet();toast('Everything reset',()=>{S=fix(JSON.parse(before));commit();render()})}return}
+  /* detail */
+  const i=cur&&byId(cur);if(!i)return;
+  if(t.closest('[data-next]')){const ne=nextEp(i);if(ne){pillTap(i);const nn=nextEp(i);if(nn&&!openS.has(nn[0])){openS.add(nn[0]);drawDetail()}}return}
+  if(b=t.closest('[data-sall]')){const s=+b.dataset.sall,e2=(S.p[i.id]||{}).e||{};let full=true;for(let k=1;k<=i.s[s-1];k++)if(!e2[s+'.'+k])full=false;
+    return act(`Season ${s} ${full?'unmarked':'watched'}`,()=>{for(let k=1;k<=i.s[s-1];k++)markEp(i,s,k,!full)})}
+  if(b=t.closest('[data-stog]')){const s=+b.dataset.stog;openS.has(s)?openS.delete(s):openS.add(s);return drawDetail()}
+  if(b=t.closest('[data-ep]')){const[s,n]=b.dataset.ep.split('.').map(Number);const on=!!((S.p[i.id]||{}).e||{})[s+'.'+n];return act(`S${s} E${n} ${on?'unmarked':'watched'}`,()=>markEp(i,s,n,!on))}
+  if(b=t.closest('[data-all]')){const on=b.dataset.all==='1';return act(on?`${i.t} marked watched`:`${i.t} episodes reset`,()=>markAll(i,on))}
+  if(t.closest('[data-addsn]')){addS=!addS;drawDetail();if(addS)$('#snN').focus();return}
+  if(t.closest('[data-addsnok]')){const n=parseInt($('#snN').value,10);if(!(n>0&&n<500))return toast('Enter how many episodes');addS=false;return act(`Season ${i.s.length+1} added`,()=>(S.xs[i.id]=S.xs[i.id]||[]).push(n))}
+  if(t.closest('[data-rmsn]')){const s=i.s.length;return act(`Season ${s} removed`,()=>{S.xs[i.id].pop();if(!S.xs[i.id].length)delete S.xs[i.id];const e2=(S.p[i.id]||{}).e||{};for(const k in e2)if(k.startsWith(s+'.'))delete e2[k]})}
+  if(t.closest('[data-inc]'))return isDone(i)?act(`Watched ${views(i)+1}x`,()=>addRewatch(i,'all')):act('Marked watched',()=>markAll(i,true));
+  if(t.closest('[data-dec]')){if(!views(i))return;const last=S.logs.filter(l=>l.id===i.id&&l.sc==='all').sort((a,b)=>b.d.localeCompare(a.d)||b.i.localeCompare(a.i))[0];
+    return last?act('Rewatch removed',()=>{S.logs=S.logs.filter(l=>l!==last)}):act('Marked unwatched',()=>markAll(i,false))}
+  if(t.closest('[data-rw]')){rwOpen=!rwOpen;return drawDetail()}
+  if(t.closest('[data-rwok]')){let sc=$('#rwSc').value;if(sc==='ep'){const s=+$('#rwS').value,n=parseInt($('#rwE').value,10);if(!(n>=1&&n<=i.s[s-1]))return toast(`Season ${s} has episodes 1 to ${i.s[s-1]}`);sc=`s${s}e${n}`}
+    const d=$('#rwD').value||today(),note=$('#rwN').value.trim(),ts=dts(d),e2=(S.p[i.id]||{}).e||{};rwOpen=false;
+    let first=false;
+    if(sc==='all')first=!isDone(i);
+    else{const m=/^s(\d+)(?:e(\d+))?$/.exec(sc),sn=+m[1];if(m[2])first=!e2[sn+'.'+m[2]];else for(let k=1;k<=i.s[sn-1];k++)if(!e2[sn+'.'+k])first=true}
+    return act(first?`Added as watched on ${fmtD(d)}`:`Rewatch on ${fmtD(d)} added`,()=>{
+      if(!first)return addRewatch(i,sc,d,note);
+      if(sc==='all')markAll(i,true,ts);else{const m=/^s(\d+)(?:e(\d+))?$/.exec(sc),sn=+m[1];if(m[2])markEp(i,sn,+m[2],true,ts);else for(let k=1;k<=i.s[sn-1];k++)markEp(i,sn,k,true,ts)}
+      if(note){S.n[i.id]=(S.n[i.id]?S.n[i.id]+'\n':'')+fmtD(d)+': '+note}})}
+  if(b=t.closest('[data-rwdel]'))return act('Entry deleted',()=>{S.logs=S.logs.filter(l=>l.i!==b.dataset.rwdel)});
+  if(b=t.closest('[data-rate]')){const v=+b.dataset.rate;if(S.r[i.id]===v)delete S.r[i.id];else S.r[i.id]=v;commit();render();return drawDetail()}
+  if(t.closest('[data-poster]'))return $('#posterFile').click();
+  if(t.closest('[data-artreset]')){await dropPoster(i.id);render();return drawDetail()}
+  if(t.closest('[data-hidei]')){const h=S.hide.includes(i.id);return act(h?'Back in your list':`Removed ${i.t}`,()=>{S.hide=h?S.hide.filter(x=>x!==i.id):[...S.hide,i.id]})}
+  if(t.closest('[data-delc]')){if(!await ask(`Delete “${i.t}” and its progress?`,'Delete'))return;const id=i.id;closeSheet();
+    return act('Title deleted',()=>{S.custom=S.custom.filter(x=>x.id!==id);delete S.p[id];delete S.r[id];delete S.n[id];delete S.xs[id];delete S.img[id];dropPoster(id);S.logs=S.logs.filter(l=>l.id!==id)})}
+});
+function openMenuKeep(){const k=sheet.scrollTop;openMenu();sheet.scrollTop=k}
+sheet.addEventListener('change',e=>{if(e.target.id==='rwSc')$('#rwEp').style.display=e.target.value==='ep'?'flex':'none';
+  if(e.target.id==='fw'&&cur&&e.target.value){const i=byId(cur),v=e.target.value;act(`First watch set to ${fmtD(v)}`,()=>{P(i.id).w=dts(v)})}});
+let nT;sheet.addEventListener('input',e=>{if(e.target.id==='note'&&cur){const v=e.target.value,id=cur;clearTimeout(nT);nT=setTimeout(()=>{if(v)S.n[id]=v;else delete S.n[id];commit()},500)}});
+$('#q').addEventListener('input',e=>{UI.q=e.target.value;render()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('open'))closeSheet()});
+
+function saveCustom(){const t=$('#aT').value.trim();if(!t)return toast('Give it a title');
+  const k=sheet.querySelector('#aK .on').dataset.k,y=parseInt($('#aY').value,10),yr=y>1900&&y<2100?y:new Date().getFullYear();
+  let s=null;if(k==='series'){s=$('#aS').value.split(/[,\s]+/).map(x=>parseInt(x,10)).filter(n=>n>0&&n<500);if(!s.length)return toast('Add the episodes for each season')}
+  const it={id:'c-'+uid(),t,d:yr+'-06',g:$('#aG').value,k,s};S.custom.push(it);commit();render();openDetail(it.id);toast('Added')}
+
+async function shrink(file){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=no;m.src=url});
+  const w=Math.min(500,img.naturalWidth),h=Math.round(img.naturalHeight*w/img.naturalWidth);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}finally{URL.revokeObjectURL(url)}}
+$('#posterFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';const i=cur&&byId(cur);if(!f||!i)return;
+  try{const blob=await shrink(f);await savePoster(i.id,blob);render();drawDetail();toast('Poster updated')}
+  catch(er){toast('That photo couldn’t be used')}});
+$('#restoreFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!d||typeof d.p!=='object'||!Array.isArray(d.logs))throw 0;
+    if(!await ask('Replace your current progress with this backup?','Restore'))return;const before=JSON.stringify(S);
+    S=fix(d);commit();render();closeSheet();toast('Backup restored',()=>{S=fix(JSON.parse(before));commit();render()})}
+  catch(er){toast('That file isn’t a Marvel Tracker backup')}});
+
+
+render();loadPosters();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
