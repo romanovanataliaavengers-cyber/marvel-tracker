@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Marvel Tracker</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +16,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#101014;--card:#1a1a21;--card2:#23232c;--line:#2e2e39;--ink:#f2f2f5;--mute:#9a9aa8;--red:#e62429;--ok:#2fb35a;--go:#f0a020;--off:#4a4a55}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{touch-action:pan-x pan-y}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,-apple-system,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(24px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -158,6 +159,7 @@ h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:600;letter-spacing:.2p
 <input type="file" id="posterFile" accept="image/*" hidden>
 <input type="file" id="restoreFile" accept="application/json,.json,.txt" hidden>
 
+<script src="art.js"></script>
 <script>
 {
 /* ================= CATALOG ================= */
@@ -304,7 +306,7 @@ function art(i){const h=hash(i.id),c=PAL[h%PAL.length],r=rng(h);
   <g font-family="Oswald,Impact,sans-serif" font-weight="700" text-anchor="middle" fill="${c[2]}">
   ${lines.map((l,k)=>`<text x="100" y="${(y0+k*fs*.95).toFixed(0)}" font-size="${fs}" opacity=".92"${l.length*fs*.56>176?' textLength="176" lengthAdjust="spacingAndGlyphs"':''}>${esc(l)}</text>`).join('')}
   ${sub?`<text x="100" y="288" font-size="${Math.min(15,Math.floor(300/sub.length))}" opacity=".8" letter-spacing=".5">${esc(sub.toUpperCase())}</text>`:''}</g></svg>`}
-const poster=i=>IMG[i.id]?`<img src="${IMG[i.id]}" alt="">`:art(i);
+const poster=i=>IMG[i.id]?`<img src="${IMG[i.id]}" alt="">`:(window.ART?window.ART(i,G):art(i));
 
 /* ================= RENDER ================= */
 function pill(i){const v=views(i);if(v)return[`Watched${v>1?' '+v+'x':''}`,'ok'];
@@ -312,7 +314,7 @@ function pill(i){const v=views(i);if(v)return[`Watched${v>1?' '+v+'x':''}`,'ok']
 function card(i){const[l,k]=pill(i),f=i.s&&!isDone(i)&&cnt(i)?cnt(i)/tot(i):0;
   return `<div class="card"><button class="po" data-open="${i.id}" aria-label="Open ${esc(i.t)}">${poster(i)}${f?`<span class="ring"><i style="width:${f*100}%"></i></span>`:''}</button>
   <div class="t">${esc(i.t)} <small>${i.d.slice(0,4)}</small></div>
-  <div class="act"><button class="pill ${k}" data-pill="${i.id}">${esc(l)}</button><button class="x" data-hide="${i.id}" aria-label="Remove ${esc(i.t)} from list">✕</button></div></div>`}
+  <div class="act"><button class="pill ${k}" data-pill="${i.id}">${esc(l)}</button><button class="x" data-hide="${i.id}" aria-label="Undo last watch of ${esc(i.t)}"${cnt(i)?'':' disabled style="opacity:.25"'}>✕</button></div></div>`}
 function render(){
   const o=overall();$('#pct').textContent=pctTxt(o.pct);$('#pbar').style.width=o.pct*100+'%';
   $('#psub').textContent=`${o.fd}/${o.ft} movies · ${o.ed}/${o.et} eps`;
@@ -426,6 +428,12 @@ function toast(m,undo){$('#toastMsg').textContent=m;undoFn=undo||null;$('#toastU
 $('#toastUndo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('#toast').classList.remove('on')};
 
 /* ================= EVENTS ================= */
+function undoLast(i){
+  const rw=S.logs.filter(l=>l.id===i.id&&l.sc==='all').sort((a,b)=>b.d.localeCompare(a.d)||b.i.localeCompare(a.i))[0];
+  if(isDone(i)&&rw)return act(`${i.t} · back to Watched${views(i)-1>1?' '+(views(i)-1)+'x':''}`,()=>{S.logs=S.logs.filter(l=>l!==rw)});
+  if(!i.s){if(!cnt(i))return toast('Nothing to undo');return act(`${i.t} · back to Unwatched`,()=>markFilm(i,false))}
+  const e=(S.p[i.id]||{}).e||{};let k=null;for(const x in e)if(!k||e[x]>e[k]||(e[x]===e[k]&&x.localeCompare(k,undefined,{numeric:true})>0))k=x;
+  if(!k)return toast('Nothing to undo');const[s,n]=k.split('.');return act(`${i.t} · S${s} E${n} unmarked`,()=>{delete e[k]})}
 function pillTap(i){
   if(!i.s){if(!isDone(i))return act(`Watched · ${i.t}`,()=>markFilm(i,true));return act(`Watched ${views(i)+1}x · ${i.t}`,()=>addRewatch(i,'all'))}
   if(isDone(i))return act(`Watched ${views(i)+1}x · ${i.t}`,()=>addRewatch(i,'all'));
@@ -439,7 +447,7 @@ document.addEventListener('click',async e=>{
   if(t.closest('[data-close]'))return closeSheet();
   if(b=t.closest('[data-open]'))return openDetail(b.dataset.open);
   if(b=t.closest('[data-pill]'))return pillTap(byId(b.dataset.pill));
-  if(b=t.closest('[data-hide]')){const i=byId(b.dataset.hide);return act(`Removed ${i.t}`,()=>S.hide.push(i.id))}
+  if(b=t.closest('[data-hide]')){const i=byId(b.dataset.hide);return undoLast(i)}
   if(b=t.closest('[data-g]')){UI.g=b.dataset.g;saveUI();render();return}
   if(b=t.closest('[data-st]')){UI.st=b.dataset.st;saveUI();render();return}
   if(t.closest('#menuBtn'))return openMenu();
@@ -513,6 +521,10 @@ $('#restoreFile').addEventListener('change',async e=>{const f=e.target.files[0];
 
 
 render();loadPosters();
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<350&&!e.target.closest('input,textarea,select'))e.preventDefault();lastT=n},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault());
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
